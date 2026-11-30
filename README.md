@@ -65,8 +65,8 @@ unchanged.
 
 ## Filtering by status
 
-The page has four choices above the list: All, In progress, Open and Closed, in the same order as
-the list. All is the default.
+The page has four choices above the list, in alphabetical order: All, Closed, In progress and
+Open. All is the default.
 The choice is kept in the address as `?status=in_progress`, `?status=open` or `?status=closed`, so
 a filtered view can be shared as a link. `GET /api/work-orders` takes the same parameter.
 

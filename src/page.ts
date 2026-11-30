@@ -27,9 +27,9 @@ function row(order: WorkOrder, today: string): string {
 
 const CHOICES: [Status | 'all', string][] = [
   ['all', 'All'],
+  ['closed', STATUS_LABEL.closed],
   ['in_progress', STATUS_LABEL.in_progress],
   ['open', STATUS_LABEL.open],
-  ['closed', STATUS_LABEL.closed],
 ];
 
 /** The address of the list for a status, keeping the client search when there is one. */
