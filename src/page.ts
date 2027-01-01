@@ -62,6 +62,8 @@ function searchControl(filter: Status | 'all', client: string): string {
  * When it is not given, it is counted from `orders`.
  * `today` is a calendar date, YYYY-MM-DD, in the business's time zone. It decides which orders are
  * marked "Overdue". When it is not given, it is today in New York.
+ * `overdueCount` is how many of all orders are overdue, whatever the filter and search.
+ * When it is not given, it is counted from `orders`.
  */
 export function renderPage(
   orders: WorkOrder[],
@@ -69,6 +71,7 @@ export function renderPage(
   client = '',
   openCount = orders.filter((order) => order.status !== 'closed').length,
   today = todayIn(BUSINESS_TIME_ZONE),
+  overdueCount = orders.filter((order) => isOverdue(order, today)).length,
 ): string {
   return `<!doctype html>
 <html lang="en">
@@ -89,6 +92,7 @@ export function renderPage(
 <body>
   <h1>Work orders</h1>
   <p class="open-count">${openCount} open work ${openCount === 1 ? 'order' : 'orders'}</p>
+  <p class="overdue-count">${overdueCount} overdue work ${overdueCount === 1 ? 'order' : 'orders'}</p>
   ${searchControl(filter, client)}
   ${filterControl(filter, client)}
   <p class="count">${orders.length} ${orders.length === 1 ? 'order' : 'orders'} listed</p>

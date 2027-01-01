@@ -97,6 +97,14 @@ not counted. It counts all orders, whatever status is chosen or client is search
 stays the same in every view. The "orders listed" line above the table still counts only the orders
 in the current view. `GET /api/work-orders` is unchanged.
 
+## Number of overdue orders
+
+Right under the number of open orders, a line says how many work orders are overdue, for example
+"2 overdue work orders". It uses the same rule as the "Overdue" label: an open or in-progress order
+whose due date has passed in New York time. An order due today is not counted, and a closed order
+never is. When nothing is overdue it says "0 overdue work orders". Like the open count, it counts
+all orders, whatever status is chosen or client is searched. `GET /api/work-orders` is unchanged.
+
 ## Checks
 
 ```bash
