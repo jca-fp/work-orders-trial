@@ -80,6 +80,7 @@ export function renderPage(
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Work orders</title>
   <style>
+    html { background-color: #f6f7f9; }
     body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 56rem; padding: 0 1rem; }
     table { border-collapse: collapse; width: 100%; }
     th, td { border-bottom: 1px solid #ddd; padding: 0.5rem; text-align: left; }
