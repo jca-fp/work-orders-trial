@@ -63,6 +63,10 @@ same rule as the ordering above: an open or in-progress order whose due date has
 time. An order due today does not show it, and a closed order never does. `GET /api/work-orders` is
 unchanged.
 
+## Background
+
+The whole page has a very light cool grey background, `#f6f7f9`, in place of plain white.
+
 ## Filtering by status
 
 The page has four choices above the list: All, In progress, Open and Closed, in the same order as
