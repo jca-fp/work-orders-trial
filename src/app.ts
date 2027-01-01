@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { BUSINESS_TIME_ZONE, todayIn } from './dates.js';
 import { notifyClient } from './notify.js';
 import { renderPage } from './page.js';
-import { sortWorkOrders } from './sort.js';
+import { isOverdue, sortWorkOrders } from './sort.js';
 import type { WorkOrderStore } from './store.js';
 import type { Status, WorkOrder } from './types.js';
 
@@ -41,19 +41,24 @@ interface ListFilter {
 
 /**
  * Returns the orders that match the filter, sorted, how many of all orders are open or in progress,
- * and today's date in the business's time zone.
+ * how many of all orders are overdue, and today's date in the business's time zone.
  */
 async function listOrders(
   store: WorkOrderStore,
   filter: ListFilter,
   now: Date,
-): Promise<{ orders: WorkOrder[]; openCount: number; today: string }> {
+): Promise<{ orders: WorkOrder[]; openCount: number; overdueCount: number; today: string }> {
   const all = await store.list();
   const today = todayIn(BUSINESS_TIME_ZONE, now);
   const orders = sortWorkOrders(all, today).filter(
     (order) => (filter.status === 'all' || order.status === filter.status) && matchesClient(order, filter.client),
   );
-  return { orders, openCount: all.filter((order) => order.status !== 'closed').length, today };
+  return {
+    orders,
+    openCount: all.filter((order) => order.status !== 'closed').length,
+    overdueCount: all.filter((order) => isOverdue(order, today)).length,
+    today,
+  };
 }
 
 /**
@@ -68,8 +73,13 @@ export function createApp(store: WorkOrderStore, now: () => Date = () => new Dat
         const status = readStatusFilter(url);
         if (status === null) return send(res, 400, 'text/plain', 'Unknown status');
         const client = readClientSearch(url);
-        const { orders, openCount, today } = await listOrders(store, { status, client }, now());
-        return send(res, 200, 'text/html; charset=utf-8', renderPage(orders, status, client, openCount, today));
+        const { orders, openCount, overdueCount, today } = await listOrders(store, { status, client }, now());
+        return send(
+          res,
+          200,
+          'text/html; charset=utf-8',
+          renderPage(orders, status, client, openCount, today, overdueCount),
+        );
       }
       if (req.method === 'GET' && url.pathname === '/api/work-orders') {
         const status = readStatusFilter(url);
