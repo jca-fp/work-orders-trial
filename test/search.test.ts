@@ -111,6 +111,17 @@ describe('GET /?client=', () => {
     expect(html).toContain('<input type="hidden" name="status" value="open">');
   });
 
+  it.each(['?status=open', '?client=a', '?client=a&status=closed'])(
+    'keeps the status choices in alphabetical order: %s',
+    async (query) => {
+      const html = await (await fetch(`${base}/${query}`)).text();
+      const labels = [...html.matchAll(/<nav[^>]*>(.*?)<\/nav>/gs)].flatMap(([, nav]) =>
+        [...(nav ?? '').matchAll(/<a [^>]*>([^<]*)<\/a>/g)].map(([, label]) => label),
+      );
+      expect(labels).toEqual(['All', 'Closed', 'In progress', 'Open']);
+    },
+  );
+
   it('escapes the search text', async () => {
     const html = await (await fetch(`${base}/?client=${encodeURIComponent('"><b>x')}`)).text();
     expect(html).not.toContain('"><b>x');
